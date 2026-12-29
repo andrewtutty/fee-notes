@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en-IE"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<title>Fee Notes</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#eef0f4;color:#1b2430}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+section,details{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px}
+h2,summary{font-size:15px;margin:0 0 8px;font-weight:650}
+summary{cursor:pointer;margin:0}
+label{display:block;font-size:13px;color:#566;margin-top:10px}
+input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid #c5ccd6;border-radius:7px;background:#fff;color:inherit;margin-top:3px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+button{font:inherit;padding:10px 14px;border-radius:7px;border:1px solid #1b3256;background:#fff;color:#1b3256;cursor:pointer;margin-top:10px}
+button.primary{background:#1b3256;color:#fff}
+.item{border-top:1px solid #dde;padding-top:4px;margin-top:12px}
+.item:first-child{border:0;margin:0;padding:0}
+#totals{margin-top:12px;font-weight:650;text-align:right}
+#msg{color:#8a3b00;font-size:14px;margin-top:8px;min-height:1em}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-top:1px solid #dde;padding:6px 4px}
+</style></head><body><main>
+<h1>Fee Notes</h1>
+
+<section>
+<h2>1. Paste the calendar entry (optional)</h2>
+<textarea id="paste" rows="3" placeholder="Murphy v Kelly&#10;Mon 01/02/2027 09:00 - 09:30&#10;For mention, Judge Byrne"></textarea>
+<button id="fill">Fill in the form</button>
+</section>
+
+<section>
+<h2>2. Case and solicitor</h2>
+<label>Re (case name)<input id="caseName" list="caseList"></label><datalist id="caseList"></datalist>
+<label>Solicitor<select id="solSelect"></select></label>
+<div id="solBox">
+<label>Firm name<input id="solName"></label>
+<label>Address (one line per row)<textarea id="solAddr" rows="3"></textarea></label>
+<label>Email<input id="solEmail" type="email"></label>
+</div>
+<div class="row">
+<label>Fee note date<input id="noteDate" type="date"></label>
+<label>Fee note ref<input id="ref"></label>
+</div>
+</section>
+
+<section>
+<h2>3. Work and fee</h2>
+<div id="items"></div>
+<button id="addItem">+ Add another line</button>
+<label style="color:inherit;font-size:16px"><input type="checkbox" id="vatOn">Add VAT at 23%</label>
+<div id="totals"></div>
+</section>
+
+<section>
+<button class="primary" id="download">Download PDF</button>
+<button id="email">Open email to solicitor</button>
+<button id="preview">Preview</button>
+<button id="share" hidden>Share PDF</button>
+<div id="msg" role="status"></div>
+</section>
+
+<details><summary>Fee notes issued</summary><table id="history"></table></details>
+
+<details><summary>My details, signature and backup</summary>
+<label>Name<input data-p="name"></label>
+<label>Title<input data-p="title"></label>
+<label>Address<input data-p="address"></label>
+<label>DX<input data-p="dx"></label>
+<label>Telephone<input data-p="phone"></label>
+<label>Email<input data-p="email"></label>
+<label>VAT number (only if registered)<input data-p="vatNo"></label>
+<label>IBAN<input data-p="iban"></label>
+<label>BIC<input data-p="bic"></label>
+<label>Ref prefix<input data-p="prefix"></label>
+<label>Logo image<input type="file" accept="image/*" data-img="logo"></label>
+<label>Signature image<input type="file" accept="image/*" data-img="sig"></label>
+<button data-clear="logo">Remove logo</button> <button data-clear="sig">Remove signature</button><br>
+<button id="export">Save a backup</button>
+<label>Restore a backup<input type="file" id="import" accept=".json"></label>
+</details>
+</main>
+<script>
+const W={"R":[761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,761,500,500,333,500,444,1000,500,500,333,1000,556,333,889,500,611,500,500,333,333,444,444,350,500,1000,333,980,389,333,722,500,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,333,400,564,300,300,333,500,453,250,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,564,500,500,500,500,500,500,500,500],"B":[761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,761,500,500,333,500,500,1000,500,500,333,1000,556,333,1000,500,667,500,500,333,333,500,500,350,500,1000,333,1000,389,333,722,500,444,722,250,333,500,500,500,500,220,500,333,747,300,500,570,333,747,333,400,570,300,300,333,556,540,250,333,300,330,500,750,750,750,500,722,722,722,722,722,722,1000,722,667,667,667,667,389,389,389,389,722,722,778,778,778,778,778,570,778,722,722,722,722,722,611,556,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,570,500,556,556,556,556,500,556,500],"I":[761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,761,250,333,420,500,500,833,778,214,333,333,500,675,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,675,675,675,500,920,611,611,667,722,611,611,722,722,333,444,667,556,833,667,722,611,722,611,500,556,722,611,833,611,556,556,389,278,389,422,500,333,500,500,444,500,444,278,500,500,278,278,444,278,722,500,500,500,500,389,389,278,500,444,667,444,444,389,400,275,400,541,761,500,500,333,500,556,889,500,500,333,1000,500,333,944,500,556,500,500,333,333,556,556,350,500,889,333,980,389,333,667,500,389,556,250,389,500,500,500,500,275,500,333,760,276,500,675,333,760,333,400,675,300,300,333,500,523,250,333,300,310,500,750,750,750,500,611,611,611,611,611,611,889,667,611,611,611,611,333,333,333,333,722,667,722,722,722,722,722,675,722,722,722,722,722,556,611,500,500,500,500,500,500,500,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,675,500,500,500,500,500,444,500,444]};
+const $=id=>document.getElementById(id);
+const FEES=[50,100,150,200,250,300,350,400,450,500,600,750,1000,1250,1500,2000,2500,3000,4000,5000];
+const TYPES={
+ "Mention":"Attended for mention only",
+ "Motion - moved":"Attended to move motion",
+ "Motion - watched":"Attended to watch motion",
+ "Hearing":"Attended at hearing",
+ "Consultation":"Attended consultation",
+ "Settlement talks":"Attended settlement talks",
+ "Opinion":"Drafting written opinion",
+ "Affidavit":"Drafting affidavit",
+ "Pleadings":"Drafting pleadings",
+ "Submissions":"Drafting written legal submissions",
+ "Other":""};
+const DEFAULTS={name:"",title:"Barrister at Law",address:"Law Library, Four Courts, Dublin 7.",dx:"",phone:"",email:"",vatNo:"",iban:"",bic:"",prefix:""};
+
+/* storage */
+const mem={};
+function load(k,d){try{const v=localStorage.getItem("fn."+k);return v?JSON.parse(v):(mem[k]??d)}catch(e){return mem[k]??d}}
+function save(k,v){mem[k]=v;try{localStorage.setItem("fn."+k,JSON.stringify(v))}catch(e){say("This browser could not save. Take a backup before closing.")}}
+let profile=Object.assign({},DEFAULTS,load("profile",{}));
+let sols=load("sols",[]),cases=load("cases",{}),hist=load("hist",[]),counter=load("counter",{});
+let vatOn=load("vatOn",false);
+
+const say=t=>$("msg").textContent=t;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const money=n=>"\u20ac"+n.toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function longDate(iso){const [y,m,d]=iso.split("-").map(Number);
+ const s=(d%100>10&&d%100<14)?"th":["th","st","nd","rd"][d%10]||"th";
+ return {d:String(d),s,rest:" "+["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]+" "+y}}
+function nextRef(){const y=($("noteDate").value||today()).slice(0,4);return `${profile.prefix}/${y}/${String(counter[y]||1).padStart(4,"0")}`}
+
+/* line items */
+function addItem(date,type,desc){
+ const el=document.createElement("div");el.className="item";
+ el.innerHTML=`<div class="row"><label>Date of work<input type="date" class="d"></label>
+ <label>Type of work<select class="t"><option value="">Choose...</option>${Object.keys(TYPES).map(t=>`<option>${t}</option>`).join("")}</select></label></div>
+ <label>Description on fee note<textarea class="x" rows="2"></textarea></label>
+ <div class="row"><label>Fee (before any VAT)<select class="f"><option value="">Choose...</option>${FEES.map(f=>`<option value="${f}">${money(f)}</option>`).join("")}<option value="other">Other amount</option></select></label>
+ <label class="o" hidden>Amount in euro<input type="number" class="a" min="0" step="0.01" inputmode="decimal"></label></div>
+ <button class="rm">Remove line</button>`;
+ const q=s=>el.querySelector(s);
+ q(".d").value=date||today();q(".t").value=type||"";q(".x").value=desc||"";
+ q(".t").onchange=()=>{const b=TYPES[q(".t").value];q(".x").value=b?b+".":""};
+ q(".f").onchange=()=>{q(".o").hidden=q(".f").value!=="other";totals()};
+ q(".a").oninput=totals;
+ q(".rm").onclick=()=>{if($("items").children.length>1){el.remove();totals()}};
+ $("items").appendChild(el);totals();
+}
+function items(){return [...$("items").children].map(el=>{const q=s=>el.querySelector(s);const f=q(".f").value;
+ return {date:q(".d").value,desc:q(".x").value.trim(),fee:Math.round(Number(f==="other"?q(".a").value:f)*100)/100}})}
+function sums(){const net=items().reduce((a,i)=>a+Math.round((i.fee||0)*100),0);const vat=vatOn?Math.round(net*0.23):0;return {net:net/100,vat:vat/100,total:(net+vat)/100}}
+function totals(){const s=sums();$("totals").textContent=vatOn?`Fees ${money(s.net)} + VAT ${money(s.vat)} = ${money(s.total)}`:`Total ${money(s.total)}`}
+
+/* solicitors */
+function drawSols(sel){$("solSelect").innerHTML=`<option value="">+ New solicitor</option>`+sols.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");$("solSelect").value=sel??""}
+function pickSol(){const s=sols[$("solSelect").value]||{name:"",addr:"",email:""};$("solName").value=s.name;$("solAddr").value=s.addr;$("solEmail").value=s.email}
+function drawCases(){$("caseList").innerHTML=Object.keys(cases).map(c=>`<option value="${esc(c)}">`).join("")}
+function matchCase(){const n=cases[$("caseName").value.trim()];if(n===undefined)return;const i=sols.findIndex(s=>s.name===n);if(i>=0){$("solSelect").value=i;pickSol()}}
+
+/* calendar text */
+function parseEntry(text){
+ const lines=text.split("\n").map(s=>s.trim()).filter(s=>s&&!/^(edit|delete)$/i.test(s));
+ let date="",title="",notes=[];
+ for(const l of lines){const m=l.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m&&!date){date=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
+  else if(!title)title=l;else notes.push(l)}
+ const n=notes.join(" ");
+ let type=/mention/i.test(n)?"Mention":/watch/i.test(n)?"Motion - watched":/motion/i.test(n)?"Motion - moved":/hearing/i.test(n)?"Hearing":/consult/i.test(n)?"Consultation":/affidavit/i.test(n)?"Affidavit":/opinion/i.test(n)?"Opinion":"";
+ const j=n.match(/\bJUDGE\s+([A-Za-z\u00c0-\u00ff'\u2019-]+)/i);
+ const judge=j?j[1].toLowerCase().replace(/(^|['\u2019-])(\p{L})/gu,(a,p,c)=>p+c.toUpperCase()).replace(/^(Mc)(\p{L})/u,(a,p,c)=>p+c.toUpperCase()):"";
+ const court=/^(Attended)/.test(TYPES[type]||"")&&judge?` before Judge ${judge}`:"";
+ return {date,title,type,desc:type?TYPES[type]+court+".":""};
+}
+function fill(e){
+ if(e.title){$("caseName").value=e.title;$("solSelect").value="";pickSol();matchCase()}
+ $("items").innerHTML="";addItem(e.date,e.type,e.desc);$("ref").value=nextRef();
+}
+
+/* PDF */
+const CP={"\u20ac":128,"\u2018":145,"\u2019":146,"\u201c":147,"\u201d":148,"\u2013":150,"\u2014":151,"\u2026":133};
+const bytes=s=>[...String(s)].map(c=>CP[c]??(c.charCodeAt(0)<256&&c.charCodeAt(0)>=32?c.charCodeAt(0):63));
+const width=(s,f,sz)=>bytes(s).reduce((a,b)=>a+(W[f][b]||500),0)*sz/1000;
+function wrap(s,f,sz,max){const out=[];for(const para of String(s).split("\n")){let line="";
+ for(let word of para.split(/\s+/).filter(Boolean)){
+  while(width(word,f,sz)>max){let k=word.length-1;while(k>1&&width(word.slice(0,k),f,sz)>max)k--;if(line){out.push(line);line=""}out.push(word.slice(0,k));word=word.slice(k)}
+  const t=line?line+" "+word:word;if(width(t,f,sz)>max){out.push(line);line=word}else line=t}
+ out.push(line)}return out}
+function buildPDF(d){
+ const H=842,pages=[];let c;const newPage=()=>{c=[];pages.push(c)};newPage();
+ const hex=s=>bytes(s).map(b=>b.toString(16).padStart(2,"0")).join("");
+ const text=(x,y,s,f="R",sz=12,g=0)=>c.push(`BT /${f} ${sz} Tf ${g} g 1 0 0 1 ${x.toFixed(2)} ${(H-y).toFixed(2)} Tm <${hex(s)}> Tj ET`);
+ const centre=(y,s,f,sz)=>text(297.5-width(s,f,sz)/2,y,s,f,sz);
+ const rect=(x,y,w,h,fill)=>c.push((fill!==undefined?`${fill} g ${x} ${H-y-h} ${w} ${h} re f `:"")+`0 G 0.8 w ${x} ${H-y-h} ${w} ${h} re S`);
+ const img=(n,i,x,y,mw,mh,right)=>{const k=Math.min(mw/i.w,mh/i.h),w=i.w*k,h=i.h*k;c.push(`q ${w} 0 0 ${h} ${right?x-w:x} ${H-y-h} cm /${n} Do Q`)};
+ const date=(x,y,iso,f,sz)=>{const p=longDate(iso);text(x,y,p.d,f,sz);x+=width(p.d,f,sz);text(x,y-sz*.35,p.s,f,sz*.65);x+=width(p.s,f,sz*.65);text(x,y,p.rest,f,sz)};
+ const dateW=(iso,f,sz)=>{const p=longDate(iso);return width(p.d+p.rest,f,sz)+width(p.s,f,sz*.65)};
+ const caps=(x,y,s,f,big,small)=>{for(const w of s.split(" ")){const a=/^at$/i.test(w)?"":w[0].toUpperCase(),b=w.slice(a.length).toUpperCase();text(x,y,a,f,big);x+=width(a,f,big);text(x,y,b,f,small);x+=width(b,f,small)+width(" ",f,small)}return x};
+ const p=d.profile;
+ if(d.logo)img("Logo",d.logo,546,14,180,60,true);
+ let x=caps(50,108,p.name,"B",19,14);caps(x+2,108,p.title,"I",13,10);
+ c.push(`0 G 1 w 49 ${H-114} m 546 ${H-114} l S`);
+ let y=128;
+ for(const l of [p.address,p.dx&&"DX: "+p.dx,p.phone&&"Telephone: "+p.phone,p.email&&"Email: "+p.email,d.vatOn&&"VAT No: "+p.vatNo].filter(Boolean)){text(50,y,l,"I",11,.35);y+=14}
+ y=Math.max(y+22,200);centre(y,"FEE NOTE","B",12);
+ y+=28;date(50,y,d.date,"R",12);y+=28;
+ for(const l of [d.sol.name,...d.sol.addr.split("\n")].filter(s=>s.trim()))for(const w of wrap(l.trim(),"R",12,480)){text(50,y,w,"R",12);y+=14}
+ y+=28;text(50,y,"Fee Note Ref","B",12);text(50+width("Fee Note Ref","B",12),y,":   "+d.ref);
+ y+=15;text(50,y,"Re","B",12);text(50+width("Re","B",12),y,":");
+ for(const l of wrap(d.caseName,"R",12,450)){text(90,y,l);y+=14}
+ const cols=[49,215,450,546];
+ const head=()=>{[["Date",0],["Description of Work",1],["Fee",2]].forEach(([s,i])=>{const w=cols[i+1]-cols[i];rect(cols[i],y,w,17,.75);text(cols[i]+(w-width(s,"B",12))/2,y+12.5,s,"B",12)});y+=17};
+ y+=8;head();
+ for(const it of d.items){const ls=wrap(it.desc,"R",12,cols[2]-cols[1]-8),h=Math.max(ls.length*14+5,32);
+  if(y+h>760){newPage();y=60;head()}
+  [0,1,2].forEach(i=>rect(cols[i],y,cols[i+1]-cols[i],h));
+  date(cols[0]+(166-dateW(it.date,"R",12))/2,y+13,it.date,"R",12);
+  ls.forEach((l,i)=>text(cols[1]+3,y+13+i*14,l));
+  const m=money(it.fee);text(cols[2]+(96-width(m,"R",12))/2,y+13,m);y+=h}
+ const rows=[["Total Fees",d.sums.net]];if(d.vatOn)rows.push(["VAT at 23%",d.sums.vat]);rows.push(["Total:",d.sums.total]);
+ if(y+rows.length*22>760){newPage();y=60}
+ rows.forEach(([l,v],i)=>{const f=i===rows.length-1?"B":"R",m=money(v),h=i===rows.length-1?18:22;rect(49,y,255,h);rect(304,y,130,h);text(52,y+13,l,f);text(369-width(m,f,12)/2,y+13,m,f);y+=h});
+ if(y>600){newPage();y=60}
+ text(53,658,"Signed:");if(d.sig)img("Sig",d.sig,55,670,140,65);
+ let fy=770;const foot=["THIS IS NOT A VAT INVOICE","Payment Details","IBAN: "+p.iban,"BIC: "+p.bic];
+ foot.forEach(l=>{centre(fy,l,"R",12);fy+=14});
+
+ const objs=[],add=s=>{objs.push(s);return objs.length};
+ add("<</Type/Catalog/Pages 2 0 R>>");add("");
+ const fonts=[["R","Times-Roman"],["B","Times-Bold"],["I","Times-Italic"]].map(([k,n])=>`/${k} ${add(`<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`)} 0 R`).join("");
+ let xo="";
+ for(const [n,i] of [["Logo",d.logo],["Sig",d.sig]])if(i){const bin=atob(i.data.split(",")[1]);
+  xo+=`/${n} ${add(`<</Type/XObject/Subtype/Image/Width ${i.w}/Height ${i.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bin.length}>>\nstream\n${bin}\nendstream`)} 0 R`}
+ const kids=pages.map(pg=>{const s=pg.join("\n");const n=add(`<</Length ${s.length}>>\nstream\n${s}\nendstream`);
+  return add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<<${fonts}>>/XObject<<${xo}>>>>/Contents ${n} 0 R>>`)+" 0 R"});
+ objs[1]=`<</Type/Pages/Count ${kids.length}/Kids[${kids.join(" ")}]>>`;
+ let out="%PDF-1.4\n";const off=[];
+ objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+ const xref=out.length;
+ out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+ return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:"application/pdf"});
+}
+
+/* actions */
+let confirmed="";
+function collect(){
+ const d={profile,vatOn,date:$("noteDate").value,ref:$("ref").value.trim(),caseName:$("caseName").value.trim(),
+  sol:{name:$("solName").value.trim(),addr:$("solAddr").value.trim(),email:$("solEmail").value.trim()},
+  items:items(),sums:sums(),logo:load("logo",null),sig:load("sig",null)};
+ const bad=!profile.name||!profile.iban?"First enter your name and IBAN under My details.":!d.caseName?"Enter the case name.":!d.sol.name?"Enter the solicitor's firm name.":!d.date?"Enter the fee note date.":!d.ref?"Enter a fee note ref.":
+  d.items.some(i=>!i.date||!i.desc||!(i.fee>0))?"Each line needs a date, a description and a fee.":
+  vatOn&&!profile.vatNo.trim()?"To add VAT, first enter a VAT number under My details.":"";
+ if(bad){say(bad);return null}
+ const clash=hist.find(h=>h.ref===d.ref&&h.caseName!==d.caseName);
+ if(clash){say(`Ref ${d.ref} was already used for ${clash.caseName}. Change the ref.`);return null}
+ d.key=JSON.stringify(d.items);
+ const old=hist.find(h=>h.ref===d.ref);
+ if(old&&old.key!==d.key&&confirmed!==d.ref+d.key){confirmed=d.ref+d.key;say(`Ref ${d.ref} has already been used. Press the button again to replace it, or change the ref.`);return null}
+ say("");return d;
+}
+function record(d){
+ const i=sols.findIndex(s=>s.name===d.sol.name);if(i>=0)sols[i]=d.sol;else sols.push(d.sol);
+ cases[d.caseName]=d.sol.name;save("sols",sols);save("cases",cases);
+ const m=d.ref.match(/\/(\d{4})\/(\d+)$/);if(m){counter[m[1]]=Math.max(counter[m[1]]||1,+m[2]+1);save("counter",counter)}
+ const h={ref:d.ref,date:d.date,caseName:d.caseName,sol:d.sol.name,total:d.sums.total,paid:false,key:d.key};
+ const j=hist.findIndex(x=>x.ref===d.ref);if(j>=0){h.paid=hist[j].paid;hist[j]=h}else hist.unshift(h);save("hist",hist);
+ drawSols(sols.findIndex(s=>s.name===d.sol.name));drawCases();drawHist();
+}
+const fileName=d=>`Fee note ${d.ref.replace(/[^\p{L}\p{N}]+/gu,"-")}.pdf`;
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+$("download").onclick=()=>{const d=collect();if(!d)return;saveBlob(buildPDF(d),fileName(d));record(d);say("Saved to your Downloads folder.")};
+$("preview").onclick=()=>{const d=collect();if(d)window.open(URL.createObjectURL(buildPDF(d)),"_blank")};
+$("email").onclick=()=>{const d=collect();if(!d)return;record(d);
+ const body=`Dear Sirs,\n\nPlease find attached fee note ${d.ref} re ${d.caseName}.\n\nKind regards,\n${profile.name}`;
+ const subject=`Fee note ${d.ref} - ${d.caseName}`;
+ const url=`mailto:${encodeURIComponent(d.sol.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+ const item=window.Office&&Office.context&&Office.context.mailbox&&Office.context.mailbox.item;
+ if(item&&typeof item.subject==="string"){Office.context.mailbox.displayNewMessageForm({toRecipients:d.sol.email?[d.sol.email]:[],subject,htmlBody:esc(body).replace(/\n/g,"<br>")})}
+ else if(item){window.open(url,"_blank")}
+ else location.href=url;
+ say("Attach the downloaded PDF to the email before sending.")};
+if(navigator.canShare&&navigator.canShare({files:[new File([""],"a.pdf",{type:"application/pdf"})]})){$("share").hidden=false;
+ $("share").onclick=async()=>{const d=collect();if(!d)return;try{await navigator.share({files:[new File([buildPDF(d)],fileName(d),{type:"application/pdf"})]});record(d)}catch(e){}}}
+function drawHist(){$("history").innerHTML=hist.map((h,i)=>`<tr><td>${esc(h.ref)}<br>${esc(h.date)}</td><td>${esc(h.caseName)}<br>${esc(h.sol)}</td><td>${money(h.total)}</td><td><label><input type="checkbox" data-i="${i}" ${h.paid?"checked":""}>Paid</label></td></tr>`).join("")||"<tr><td>None yet.</td></tr>"}
+$("history").onchange=e=>{hist[e.target.dataset.i].paid=e.target.checked;save("hist",hist)};
+document.querySelectorAll("[data-p]").forEach(el=>{el.value=profile[el.dataset.p];el.onchange=()=>{profile[el.dataset.p]=el.value.trim();save("profile",profile);if(el.dataset.p==="prefix")$("ref").value=nextRef()}});
+document.querySelectorAll("[data-img]").forEach(el=>el.onchange=()=>{const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+ const k=Math.min(1,900/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+ const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+ save(el.dataset.img,{data:cv.toDataURL("image/jpeg",.92),w:cv.width,h:cv.height});say("Image saved.")};im.src=r.result};r.readAsDataURL(f)});
+document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{save(b.dataset.clear,null);say("Image removed.")});
+$("export").onclick=()=>saveBlob(new Blob([JSON.stringify({profile,sols,cases,hist,counter,vatOn,logo:load("logo",null),sig:load("sig",null)})],{type:"application/json"}),`Fee notes backup ${today()}.json`);
+$("import").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.hist))throw 0;for(const k of ["profile","sols","cases","hist","counter","vatOn","logo","sig"])save(k,d[k]);location.reload()}catch(x){say("That is not a fee notes backup.")}};
+
+$("fill").onclick=()=>fill(parseEntry($("paste").value));
+$("addItem").onclick=()=>addItem();
+$("solSelect").onchange=pickSol;$("caseName").onchange=()=>{$("ref").value=nextRef();matchCase()};
+$("noteDate").onchange=()=>$("ref").value=nextRef();
+$("vatOn").checked=vatOn;$("vatOn").onchange=()=>{vatOn=$("vatOn").checked;save("vatOn",vatOn);totals()};
+$("noteDate").value=today();$("ref").value=nextRef();
+drawSols();drawCases();drawHist();addItem();
+/* for a future link from Outlook: page.html#case=...&date=YYYY-MM-DD&note=... */
+if(location.hash){const q=new URLSearchParams(location.hash.slice(1));const e=parseEntry((q.get("case")||"")+"\n"+(q.get("note")||""));e.date=q.get("date")||"";fill(e)}
+
+/* inside Outlook: read the open appointment */
+if(window.Office)Office.onReady(info=>{
+ if(info.host!==Office.HostType.Outlook)return;
+ $("preview").hidden=true;$("share").hidden=true;
+ const item=Office.context.mailbox.item;if(!item)return;
+ const get=p=>new Promise(res=>{if(p&&typeof p.getAsync==="function")p.getAsync(r=>res(r.value));else res(p)});
+ const body=new Promise(res=>item.body.getAsync(Office.CoercionType.Text,r=>res(r.value||"")));
+ Promise.all([get(item.subject),get(item.start),body]).then(([subject,start,text])=>{
+  const e=parseEntry((subject||"Untitled")+"\n"+text);
+  if(start){const t=Office.context.mailbox.convertToLocalClientTime(start);e.date=`${t.year}-${String(t.month+1).padStart(2,"0")}-${String(t.date).padStart(2,"0")}`}
+  e.title=subject||"";$("paste").closest("section").hidden=true;fill(e);
+ }).catch(()=>say("Could not read this appointment. Fill in the form by hand."));
+});
+</script></body></html>
