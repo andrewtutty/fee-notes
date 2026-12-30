@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
-<Id>d1482933-8fbf-4e6a-930a-6579eb1b7b0f</Id><Version>1.0.0.0</Version><ProviderName>Andrew Tutty</ProviderName><DefaultLocale>en-IE</DefaultLocale>
-<DisplayName DefaultValue="Fee Notes"/><Description DefaultValue="Create a fee note from a calendar appointment."/>
+<Id>d1482933-8fbf-4e6a-930a-6579eb1b7b0f</Id><Version>1.1.0.0</Version><ProviderName>Andrew Tutty</ProviderName><DefaultLocale>en-IE</DefaultLocale>
+<DisplayName DefaultValue="Obliged"/><Description DefaultValue="Create a fee note from a calendar appointment."/>
 <IconUrl DefaultValue="https://andrewtutty.github.io/fee-notes/icon-64.png"/><HighResolutionIconUrl DefaultValue="https://andrewtutty.github.io/fee-notes/icon-128.png"/><SupportUrl DefaultValue="https://andrewtutty.github.io/fee-notes/index.html"/>
 <Hosts><Host Name="Mailbox"/></Hosts>
 <Requirements><Sets><Set Name="Mailbox" MinVersion="1.3"/></Sets></Requirements>
@@ -24,7 +24,7 @@
 </DesktopFormFactor></Host></Hosts>
 <Resources><bt:Images><bt:Image id="i16" DefaultValue="https://andrewtutty.github.io/fee-notes/icon-16.png"/><bt:Image id="i32" DefaultValue="https://andrewtutty.github.io/fee-notes/icon-32.png"/><bt:Image id="i80" DefaultValue="https://andrewtutty.github.io/fee-notes/icon-80.png"/></bt:Images>
 <bt:Urls><bt:Url id="page" DefaultValue="https://andrewtutty.github.io/fee-notes/index.html"/></bt:Urls>
-<bt:ShortStrings><bt:String id="label" DefaultValue="Fee note"/></bt:ShortStrings>
+<bt:ShortStrings><bt:String id="label" DefaultValue="Obliged"/></bt:ShortStrings>
 <bt:LongStrings><bt:String id="desc" DefaultValue="Create a fee note for this appointment."/></bt:LongStrings></Resources>
 </VersionOverrides>
 </OfficeApp>
