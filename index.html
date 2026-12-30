@@ -55,7 +55,22 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{border-top:1px solid
 </section>
 
 <section>
-<button class="primary" id="download">Download PDF</button>
+<h2>4. Return to solicitor</h2>
+<label style="color:inherit;font-size:16px;margin:0"><input type="checkbox" id="retOn">Include a return (separate PDF)</label>
+<div id="retBox" hidden>
+<div class="row"><label>Date in court<input type="date" id="rDate"></label>
+<label>Court<select id="rCourt"><option value="">Choose...</option><option>District Court</option><option>Circuit Court</option><option>High Court</option><option>Court of Appeal</option><option>Supreme Court</option></select></label></div>
+<label>Judge (surname)<input id="rJudge"></label>
+<div class="row"><label>What happened<select id="rOut"><option value="">Choose...</option><option>Adjourned on consent</option><option>Adjourned</option><option>Listed for hearing</option><option>Struck out</option><option>Struck out with no order</option><option>Order granted</option><option>Other</option></select></label>
+<label>Next date (if any)<input type="date" id="rNext"></label></div>
+<label>Dear<input id="rDear" placeholder="Cormac"></label>
+<label>Letter text (you can edit this)<textarea id="rText" rows="6"></textarea></label>
+<button id="retDownload">Download return</button>
+</div>
+</section>
+
+<section>
+<button class="primary" id="download">Download fee note</button>
 <button id="email">Open email to solicitor</button>
 <button id="preview">Preview</button>
 <button id="share" hidden>Share PDF</button>
@@ -106,7 +121,7 @@ function load(k,d){try{const v=localStorage.getItem("fn."+k);return v?JSON.parse
 function save(k,v){mem[k]=v;try{localStorage.setItem("fn."+k,JSON.stringify(v))}catch(e){say("This browser could not save. Take a backup before closing.")}}
 let profile=Object.assign({},DEFAULTS,load("profile",{}));
 let sols=load("sols",[]),cases=load("cases",{}),hist=load("hist",[]),counter=load("counter",{});
-let vatOn=load("vatOn",false);
+let vatOn=load("vatOn",false),caseCourt=load("caseCourt",{});
 
 const say=t=>$("msg").textContent=t;
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -141,7 +156,7 @@ function totals(){const s=sums();$("totals").textContent=vatOn?`Fees ${money(s.n
 
 /* solicitors */
 function drawSols(sel){$("solSelect").innerHTML=`<option value="">+ New solicitor</option>`+sols.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");$("solSelect").value=sel??""}
-function pickSol(){const s=sols[$("solSelect").value]||{name:"",addr:"",email:""};$("solName").value=s.name;$("solAddr").value=s.addr;$("solEmail").value=s.email}
+function pickSol(){const s=sols[$("solSelect").value]||{name:"",addr:"",email:""};$("solName").value=s.name;$("solAddr").value=s.addr;$("solEmail").value=s.email;$("rDear").value=s.dear||""}
 function drawCases(){$("caseList").innerHTML=Object.keys(cases).map(c=>`<option value="${esc(c)}">`).join("")}
 function matchCase(){const n=cases[$("caseName").value.trim()];if(n===undefined)return;const i=sols.findIndex(s=>s.name===n);if(i>=0){$("solSelect").value=i;pickSol()}}
 
@@ -157,12 +172,40 @@ function parseEntry(text){
  const j=n.match(/\bJUDGE\s+([A-Za-z\u00c0-\u00ff'\u2019-]+)/i);
  const judge=j?j[1].toLowerCase().replace(/(^|['\u2019-])(\p{L})/gu,(a,p,c)=>p+c.toUpperCase()).replace(/^(Mc)(\p{L})/u,(a,p,c)=>p+c.toUpperCase()):"";
  const court=/^(Attended)/.test(TYPES[type]||"")&&judge?` before Judge ${judge}`:"";
- return {date,title,type,desc:type?TYPES[type]+court+".":""};
+ const cm=n.match(/(District|Circuit|High|Supreme) Court|Court of Appeal/i);
+ const ct=cm?cm[0].toLowerCase().replace(/\b(?!of)\w/g,c=>c.toUpperCase()):"";
+ return {judge,court:ct,date,title,type,desc:type?TYPES[type]+court+".":""};
 }
 function fill(e){
  if(e.title){$("caseName").value=e.title;$("solSelect").value="";pickSol();matchCase()}
- $("items").innerHTML="";addItem(e.date,e.type,e.desc);$("ref").value=nextRef();
+ $("items").innerHTML="";addItem(e.date,e.type,e.desc);$("ref").value=nextRef();setRet(e);
 }
+
+/* return letter */
+const ordDate=iso=>{if(!iso)return "";const p=longDate(iso);return p.d+p.s+p.rest};
+function draft(){
+ const court=$("rCourt").value,judge=$("rJudge").value.trim(),date=$("rDate").value,o=$("rOut").value,next=ordDate($("rNext").value);
+ let t=`I attended to the above-mentioned matter which appeared${judge?" before Judge "+judge:""}${court?" in the "+court:""}${date?" on "+ordDate(date):""}.`;
+ const to=next?` to ${next}`:"";
+ const line={"Adjourned on consent":`On consent, this matter was adjourned${to}.`,"Adjourned":`This matter was adjourned${to}.`,
+  "Listed for hearing":`This matter was listed for hearing${next?" on "+next:""}.`,"Struck out":"This matter was struck out.",
+  "Struck out with no order":"This matter was struck out with no order.","Order granted":`The order sought was granted.${next?" The matter is next listed on "+next+".":""}`}[o];
+ $("rText").value=line?t+"\n\n"+line:t;
+}
+function setRet(e){$("rDate").value=e.date||today();$("rJudge").value=e.judge||"";$("rCourt").value=e.court||caseCourt[$("caseName").value.trim()]||"";$("rOut").value="";$("rNext").value="";draft()}
+function collectReturn(){
+ const d={kind:"return",profile,date:$("noteDate").value,caseName:$("caseName").value.trim(),dear:$("rDear").value.trim(),body:$("rText").value.trim(),
+  sol:{name:$("solName").value.trim(),addr:$("solAddr").value.trim(),email:$("solEmail").value.trim(),dear:$("rDear").value.trim()},logo:load("logo",null),sig:load("sig",null)};
+ const bad=!profile.name?"First enter your name under My details.":!d.caseName?"Enter the case name.":!d.sol.name?"Enter the solicitor's firm name.":!d.date?"Enter the letter date.":
+  !$("rCourt").value?"Choose the court for the return.":!$("rOut").value?"Choose what happened.":!d.body?"The letter text is empty.":"";
+ if(bad){say(bad);return null}say("");return d;
+}
+function remember(d){
+ const i=sols.findIndex(s=>s.name===d.sol.name);if(i>=0)sols[i]=Object.assign({},sols[i],d.sol);else sols.push(d.sol);
+ cases[d.caseName]=d.sol.name;caseCourt[d.caseName]=$("rCourt").value;save("sols",sols);save("cases",cases);save("caseCourt",caseCourt);
+ drawSols(sols.findIndex(s=>s.name===d.sol.name));drawCases();
+}
+const returnName=d=>`Return ${d.caseName.replace(/[^\p{L}\p{N}]+/gu," ").trim()} ${d.date}.pdf`;
 
 /* PDF */
 const CP={"\u20ac":128,"\u2018":145,"\u2019":146,"\u201c":147,"\u201d":148,"\u2013":150,"\u2014":151,"\u2026":133};
@@ -184,6 +227,27 @@ function buildPDF(d){
  const dateW=(iso,f,sz)=>{const p=longDate(iso);return width(p.d+p.rest,f,sz)+width(p.s,f,sz*.65)};
  const caps=(x,y,s,f,big,small)=>{for(const w of s.split(" ")){const a=/^at$/i.test(w)?"":w[0].toUpperCase(),b=w.slice(a.length).toUpperCase();text(x,y,a,f,big);x+=width(a,f,big);text(x,y,b,f,small);x+=width(b,f,small)+width(" ",f,small)}return x};
  const p=d.profile;
+ if(d.kind==="return"){
+  if(d.logo)img("Logo",d.logo,546,14,180,60,true);
+  text(50,135,p.name,"B",22);let x=50+width(p.name,"B",22)+8;
+  for(const w of p.title.split(" ")){const a=/^at$/i.test(w)?"":w[0].toUpperCase(),b=w.slice(a.length).toUpperCase();text(x,135,a,"I",13,.4);x+=width(a,"I",13);text(x,135,b,"I",10,.4);x+=width(b+" ","I",10)}
+  c.push(`0 G 1 w 49 ${H-145} m 546 ${H-145} l S`);
+  let y=162;for(const l of [p.address,p.dx&&"DX: "+p.dx,p.phone&&"Telephone: "+p.phone,p.email&&"Email: "+p.email].filter(Boolean)){text(50,y,l,"I",11,.35);y+=14}
+  y+=26;for(const l of [d.sol.name,...d.sol.addr.split("\n")].filter(s=>s.trim()))for(const w of wrap(l.trim(),"R",12,400)){text(50,y,w);y+=14}
+  y+=6;date(546-dateW(d.date,"R",12),y,d.date,"R",12);
+  y+=30;text(50,y,"Re:","B",12);for(const l of wrap(d.caseName,"R",12,460)){text(75,y,l);y+=14}
+  y+=28;text(50,y,`Dear ${d.dear||"Sirs"},`);y+=36;
+  const parts=w=>{const m=w.match(/^(\d{1,2})(st|nd|rd|th)([.,;:]?)$/);return m?[[m[1],12,0],[m[2],7.8,4.2],[m[3],12,0]]:[[w,12,0]]};
+  const ww=w=>parts(w).reduce((a,[t,z])=>a+width(t,"R",z),0),sp=width(" ","R",12);
+  const room=()=>{if(y>780){newPage();y=60}};
+  for(const para of d.body.split("\n")){if(!para.trim()){y+=8;continue}
+   let cx=50;for(const w of para.trim().split(/\s+/)){if(cx>50&&cx+ww(w)>546){cx=50;y+=15;room()}
+    for(const [t,z,up] of parts(w)){text(cx,y-up,t,"R",z);cx+=width(t,"R",z)}cx+=sp}
+   y+=17;room()}
+  if(y>660){newPage();y=60}
+  y+=30;text(50,y,"Yours sincerely,");y+=10;if(d.sig)img("Sig",d.sig,55,y,140,55);y+=80;text(50,y,p.name+" BL");
+  return finish();
+ }
  if(d.logo)img("Logo",d.logo,546,14,180,60,true);
  let x=caps(50,108,p.name,"B",19,14);caps(x+2,108,p.title,"I",13,10);
  c.push(`0 G 1 w 49 ${H-114} m 546 ${H-114} l S`);
@@ -212,6 +276,8 @@ function buildPDF(d){
  let fy=770;const foot=["THIS IS NOT A VAT INVOICE","Payment Details","IBAN: "+p.iban,"BIC: "+p.bic];
  foot.forEach(l=>{centre(fy,l,"R",12);fy+=14});
 
+ return finish();
+ function finish(){
  const objs=[],add=s=>{objs.push(s);return objs.length};
  add("<</Type/Catalog/Pages 2 0 R>>");add("");
  const fonts=[["R","Times-Roman"],["B","Times-Bold"],["I","Times-Italic"]].map(([k,n])=>`/${k} ${add(`<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`)} 0 R`).join("");
@@ -226,6 +292,7 @@ function buildPDF(d){
  const xref=out.length;
  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:"application/pdf"});
+ }
 }
 
 /* actions */
@@ -246,7 +313,7 @@ function collect(){
  say("");return d;
 }
 function record(d){
- const i=sols.findIndex(s=>s.name===d.sol.name);if(i>=0)sols[i]=d.sol;else sols.push(d.sol);
+ const i=sols.findIndex(s=>s.name===d.sol.name);if(i>=0)sols[i]=Object.assign({},sols[i],d.sol);else sols.push(d.sol);
  cases[d.caseName]=d.sol.name;save("sols",sols);save("cases",cases);
  const m=d.ref.match(/\/(\d{4})\/(\d+)$/);if(m){counter[m[1]]=Math.max(counter[m[1]]||1,+m[2]+1);save("counter",counter)}
  const h={ref:d.ref,date:d.date,caseName:d.caseName,sol:d.sol.name,total:d.sums.total,paid:false,key:d.key};
@@ -258,16 +325,19 @@ function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.crea
 $("download").onclick=()=>{const d=collect();if(!d)return;saveBlob(buildPDF(d),fileName(d));record(d);say("Saved to your Downloads folder.")};
 $("preview").onclick=()=>{const d=collect();if(d)window.open(URL.createObjectURL(buildPDF(d)),"_blank")};
 $("email").onclick=()=>{const d=collect();if(!d)return;record(d);
- const body=`Dear Sirs,\n\nPlease find attached fee note ${d.ref} re ${d.caseName}.\n\nKind regards,\n${profile.name}`;
+ const who=$("rDear").value.trim()||"Sirs";
+ const body=`Dear ${who},\n\nPlease find attached ${$("retOn").checked?"my return and ":""}fee note ${d.ref} re ${d.caseName}.\n\nKind regards,\n${profile.name}`;
  const subject=`Fee note ${d.ref} - ${d.caseName}`;
  const url=`mailto:${encodeURIComponent(d.sol.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
  const item=window.Office&&Office.context&&Office.context.mailbox&&Office.context.mailbox.item;
  if(item&&typeof item.subject==="string"){Office.context.mailbox.displayNewMessageForm({toRecipients:d.sol.email?[d.sol.email]:[],subject,htmlBody:esc(body).replace(/\n/g,"<br>")})}
  else if(item){window.open(url,"_blank")}
  else location.href=url;
- say("Attach the downloaded PDF to the email before sending.")};
+ say($("retOn").checked?"Attach both downloaded PDFs (fee note and return) before sending.":"Attach the downloaded PDF to the email before sending.")};
 if(navigator.canShare&&navigator.canShare({files:[new File([""],"a.pdf",{type:"application/pdf"})]})){$("share").hidden=false;
- $("share").onclick=async()=>{const d=collect();if(!d)return;try{await navigator.share({files:[new File([buildPDF(d)],fileName(d),{type:"application/pdf"})]});record(d)}catch(e){}}}
+ $("share").onclick=async()=>{const d=collect();if(!d)return;let r=null;if($("retOn").checked){r=collectReturn();if(!r)return}
+ const files=[new File([buildPDF(d)],fileName(d),{type:"application/pdf"})];if(r)files.push(new File([buildPDF(r)],returnName(r),{type:"application/pdf"}));
+ try{await navigator.share({files});record(d);if(r)remember(r)}catch(e){}}}
 function drawHist(){$("history").innerHTML=hist.map((h,i)=>`<tr><td>${esc(h.ref)}<br>${esc(h.date)}</td><td>${esc(h.caseName)}<br>${esc(h.sol)}</td><td>${money(h.total)}</td><td><label><input type="checkbox" data-i="${i}" ${h.paid?"checked":""}>Paid</label></td></tr>`).join("")||"<tr><td>None yet.</td></tr>"}
 $("history").onchange=e=>{hist[e.target.dataset.i].paid=e.target.checked;save("hist",hist)};
 document.querySelectorAll("[data-p]").forEach(el=>{el.value=profile[el.dataset.p];el.onchange=()=>{profile[el.dataset.p]=el.value.trim();save("profile",profile);if(el.dataset.p==="prefix")$("ref").value=nextRef()}});
@@ -276,9 +346,12 @@ document.querySelectorAll("[data-img]").forEach(el=>el.onchange=()=>{const f=el.
  const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
  save(el.dataset.img,{data:cv.toDataURL("image/jpeg",.92),w:cv.width,h:cv.height});say("Image saved.")};im.src=r.result};r.readAsDataURL(f)});
 document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{save(b.dataset.clear,null);say("Image removed.")});
-$("export").onclick=()=>saveBlob(new Blob([JSON.stringify({profile,sols,cases,hist,counter,vatOn,logo:load("logo",null),sig:load("sig",null)})],{type:"application/json"}),`Fee notes backup ${today()}.json`);
-$("import").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.hist))throw 0;for(const k of ["profile","sols","cases","hist","counter","vatOn","logo","sig"])save(k,d[k]);location.reload()}catch(x){say("That is not a fee notes backup.")}};
+$("export").onclick=()=>saveBlob(new Blob([JSON.stringify({profile,sols,cases,caseCourt,hist,counter,vatOn,logo:load("logo",null),sig:load("sig",null)})],{type:"application/json"}),`Fee notes backup ${today()}.json`);
+$("import").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.hist))throw 0;for(const k of ["profile","sols","cases","caseCourt","hist","counter","vatOn","logo","sig"])save(k,d[k]);location.reload()}catch(x){say("That is not a fee notes backup.")}};
 
+$("retOn").onchange=()=>{$("retBox").hidden=!$("retOn").checked;if($("retOn").checked&&!$("rText").value)setRet({date:items()[0].date})};
+for(const id of ["rDate","rCourt","rJudge","rOut","rNext"])$(id).onchange=draft;
+$("retDownload").onclick=()=>{const d=collectReturn();if(!d)return;saveBlob(buildPDF(d),returnName(d));remember(d);say("Return saved to your Downloads folder.")};
 $("fill").onclick=()=>fill(parseEntry($("paste").value));
 $("addItem").onclick=()=>addItem();
 $("solSelect").onchange=pickSol;$("caseName").onchange=()=>{$("ref").value=nextRef();matchCase()};
